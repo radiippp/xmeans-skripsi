@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unggah Data Penjualan Ikan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif; /* A modern, clean font */
+    }
+    .loader {
+      border-top-color: transparent;
+    }
+    /* Custom animation for a subtle bounce effect on the icon */
+    @keyframes bounce-scale {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-10px) scale(1.05);
+      }
+    }
+    .animate-bounce-scale {
+      animation: bounce-scale 1.5s ease-in-out infinite;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-sky-50 to-blue-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white/95 backdrop-blur-lg p-8 sm:p-10 rounded-3xl shadow-2xl w-full max-w-md text-center transform transition-all duration-500 hover:scale-[1.01] animate-fade-in-up">
+    <div class="mb-8">
+      <img src="https://cdn-icons-png.flaticon.com/512/2421/2421181.png" alt="Fish Icon" class="w-24 h-24 mx-auto mb-5 drop-shadow-md animate-bounce-scale" loading="lazy">
+      <h1 class="text-3xl font-extrabold text-emerald-800 leading-tight">Analisis Pengelompokkan Data Penjualan</h1>
+      <p class="text-md text-gray-600 mt-2">Unggah file Excel (.xlsx) Anda untuk memulai analisis</p>
+    </div>
+
+    <form method="POST" action="/analyze" enctype="multipart/form-data" class="space-y-6" id="uploadForm">
+      <label id="drop-area" class="flex flex-col items-center px-6 py-8 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border-2 border-dashed border-gray-300 text-gray-700 cursor-pointer hover:border-emerald-500 hover:text-emerald-700 transition-all duration-300 ease-in-out shadow-sm hover:shadow-md">
+        <svg class="w-12 h-12 mb-3 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.5"
+             viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+        </svg>
+        <span id="file-label" class="text-base font-medium">Seret & Jatuhkan atau <span class="text-emerald-600 font-semibold">Klik untuk Memilih</span></span>
+        <span class="text-sm text-gray-500 mt-1">Hanya file .xlsx yang didukung</span>
+        <input type="file" name="excel_file" id="excel_file" accept=".xlsx" required class="hidden" />
+      </label>
+
+      <button type="submit"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-all duration-300 ease-in-out transform hover:scale-[1.02] active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-300 flex items-center justify-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 10.5L21 3m0 0l-7.5 7.5M21 3v7.5M3 13.5L10.5 21m0 0L3 13.5m7.5 7.5H3V13.5"></path></svg>
+        <span>Mulai Analisis</span>
+      </button>
+    </form>
+  </div>
+
+  <div id="loading" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 transition-opacity duration-300">
+    <div class="bg-white p-8 rounded-2xl shadow-2xl text-center flex flex-col items-center">
+      <div class="loader ease-linear rounded-full border-4 border-t-4 border-emerald-500 h-16 w-16 mb-5 animate-spin"></div>
+      <p class="text-gray-800 text-lg font-semibold">Sedang menganalisis data...</p>
+      <p class="text-gray-500 text-sm mt-2">Mohon tunggu sebentar, proses ini mungkin memakan waktu.</p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const loading = document.getElementById("loading");
+    const fileInput = document.getElementById("excel_file");
+    const fileLabel = document.getElementById("file-label");
+    const dropArea = document.getElementById("drop-area");
+
+    // Update file label when a file is selected
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length > 0) {
+        fileLabel.innerHTML = `📎 File dipilih: <span class="font-semibold text-emerald-700">${fileInput.files[0].name}</span>`;
+      } else {
+        fileLabel.innerHTML = 'Seret & Jatuhkan atau <span class="text-emerald-600 font-semibold">Klik untuk Memilih</span>';
+      }
+    });
+
+    // Show loading overlay on form submission
+    form.addEventListener("submit", () => {
+      loading.classList.remove("hidden");
+      // Optional: Add a slight delay to ensure the UI updates before the actual submission
+      // setTimeout(() => { form.submit(); }, 100);
+    });
+
+    // Drag and drop functionality
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, preventDefaults, false);
+      document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function preventDefaults (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    function highlight(e) {
+      dropArea.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+      dropArea.classList.remove('border-gray-300', 'bg-gray-50');
+    }
+
+    function unhighlight(e) {
+      dropArea.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+      dropArea.classList.add('border-gray-300', 'bg-gray-50');
+    }
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      fileInput.files = files; // Assign dropped files to input
+      if (files.length > 0) {
+        fileLabel.innerHTML = `📎 File dipilih: <span class="font-semibold text-emerald-700">${files[0].name}</span>`;
+      }
+    }
+  </script>
+
+  <style>
+    @keyframes fade-in-up {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in-up {
+      animation: fade-in-up 0.8s ease-out forwards;
+    }
+  </style>
+</body>
+</html>

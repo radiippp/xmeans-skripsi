@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Hasil Analisis Penjualan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            text-align: left;
+        }
+        th {
+            background-color: #f9f9f9;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans leading-relaxed"> 
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10"> 
+        <div class="bg-white shadow-xl rounded-lg p-6 lg:p-8 mb-10 border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-800 mb-5 border-b pb-3 border-gray-200">Data Transaksi Penjualan</h2>
+            
+            <div class="overflow-x-auto">
+                {% if tables %}
+                <div class="table-container w-full">
+                    {{ tables[0]|safe }}
+                </div>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('full_data') }}"
+            class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition duration-200 text-sm">
+            🔍 Lihat Semua Data Lengkap
+            </a>
+
+
+        </div>
+
+    <h1 class="text-4xl sm:text-5xl font-extrabold text-center text-green-700 mb-12 drop-shadow-sm"> 📊 Hasil Analisis Cluster Penjualan</h1>
+
+    <div class="bg-white shadow-xl rounded-lg p-6 lg:p-8 mb-10 border border-gray-200"> <h2 class="text-2xl font-bold text-gray-800 mb-5 border-b pb-3 border-gray-200">🧊 Visualisasi 3D Sebaran Cluster</h2>
+        <div class="flex justify-center items-center"> <img src="{{ url_for('static', filename='hasil/sebaran_3d.png') }}" alt="Sebaran 3D Cluster" class="max-w-full h-auto rounded-md border border-gray-300 shadow-sm">
+        </div>
+        <p class="text-sm text-gray-500 mt-4 text-center">Visualisasi menunjukkan bagaimana produk-produk tersebar dalam dimensi fitur yang digunakan untuk clustering.</p>
+    </div>
+
+    <div class="bg-white shadow-xl rounded-lg p-6 lg:p-8 mb-10 border border-gray-200"> <h2 class="text-2xl font-bold text-gray-800 mb-5 border-b pb-3 border-gray-200">🧊 Grafik sebaran Jenis ikan per Cluster</h2>
+        <div class="flex justify-center items-center"> <img src="{{ url_for('static', filename='hasil/bar_bulanan.png') }}" alt="Sebaran 3D Cluster" class="max-w-full h-auto rounded-md border border-gray-300 shadow-sm">
+        </div>
+        <p class="text-sm text-gray-500 mt-4 text-center">Visualisasi menunjukkan bagaimana produk-produk tersebar dalam dimensi fitur yang digunakan untuk clustering.</p>
+    </div>
+
+
+
+    <div class="bg-white shadow-xl rounded-lg p-6 lg:p-8 mb-10 border border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-3 border-gray-200">
+            📌 Penjelasan dan Karakteristik Utama Per Cluster
+        </h2>
+
+        <div class="space-y-6">
+            {% for cluster_id, info in interpretasi_cluster.items() %}
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 hover:bg-blue-100 transition-all duration-300 ease-in-out shadow-md hover:shadow-lg">
+                <h3 class="text-xl font-extrabold text-blue-700 mb-2">
+                    Cluster {{ info.Cluster }}
+                </h3>
+                
+                <p class="text-gray-700 text-sm leading-relaxed">
+                    Cluster ini terdiri dari <span class="font-bold text-blue-700">{{ info['Jumlah Data'] }}</span> data penjualan, 
+                    dengan rata-rata penjualan <span class="font-bold text-blue-700">{{ info['Rata-rata Jumlah Terjual'] }}</span> unit,
+                    rata-rata total penjualan sebesar <span class="font-bold text-green-700">Rp.{{ "{:,.2f}".format(info['Rata-rata Total Penjualan']) }}</span>, 
+                    dan rata-rata keuntungan <span class="font-bold text-green-700">Rp.{{ "{:,.2f}".format(info['Rata-rata Keuntungan']) }}</span>. 
+                    Penjualan mencapai puncak pada <span class="text-purple-700 font-semibold">{{ info['Bulan Terbaik (Penjualan)'] }}</span> 
+                    dan keuntungan tertinggi terjadi pada <span class="text-purple-700 font-semibold">{{ info['Bulan Puncak Keuntungan'] }}</span>.
+                </p>
+                
+                <p class="text-gray-700 text-sm leading-relaxed mt-2">
+                    Komposisi jenis ikan menunjukkan bahwa cluster ini didominasi oleh 
+                    <span class="font-bold">{{ info['Jenis Ikan Dominan'] }}</span> 
+                    dengan kontribusi <span class="font-bold">{{ info['Top Share (%)'] }}%</span>,
+                    diikuti oleh <span class="italic">{{ info['Komposisi Jenis Ikan'] }}</span>. 
+                    Pola penjualan bersifat <span class="font-bold">{{ info['Pola Penjualan'] }}</span>, 
+                    dengan skala penjualan <span class="font-bold">{{ info['Skala Penjualan'] }}</span> 
+                    dan skala keuntungan <span class="font-bold">{{ info['Skala Keuntungan'] }}</span>.
+                    <span class="font-bold">{{ info['Strategi'] }}</span>
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <p class="text-sm text-gray-500 mt-6 text-center">
+            Setiap cluster merepresentasikan segmen produk dengan karakteristik unik, termasuk dominasi jenis ikan dan strategi yang sesuai.
+        </p>
+    </div>
+
+
+
+    <div class="bg-white shadow-xl rounded-lg p-6 lg:p-8 mb-10 border border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-3 border-gray-200">📊 Detail Produk Unggulan & Minimum per Cluster</h2>
+        <div class="grid grid-cols-1 gap-6">
+            {% for cluster_id in top_produk_cluster_bulan.keys() %}
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300 ease-in-out">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Cluster {{ cluster_id }}</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kolom: Produk Unggulan -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                        <h4 class="text-lg font-semibold text-emerald-700 mb-2">🧩 Produk Unggulan</h4>
+                        <ul class="text-sm space-y-4">
+                            {% for item in top_produk_cluster_bulan[cluster_id] %}
+                            <li class="border-b border-emerald-100 pb-4 last:border-b-0 last:pb-0">
+                                <p class="font-semibold text-gray-900 mb-1">📦 {{ item.produk }}</p>
+                                <div class="ml-4 text-gray-700 space-y-1">
+                                    <p>📅 <strong class="text-indigo-600">Bulan Terbaik:</strong> {{ item.bulan_terbaik }}</p>
+                                    <p>📈 <strong class="text-blue-600">Jumlah Terjual:</strong> {{ item.jumlah_terjual_terbaik }}</p>
+                                    <p>💰 <strong class="text-green-600">Total Penjualan:</strong> Rp.{{ "{:,.2f}".format(item.total_penjualan_terbaik) }} |
+                                        <strong class="text-green-600">Keuntungan :</strong> Rp.{{ "{:,.2f}".format(item.keuntungan_terbaik) }}</p>
+                                    <p>🗓️ <strong class="text-purple-600">Urutan Bulan:</strong> {{ item.bulan_terurut | join(', ') }}</p>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Kolom: Produk Minimum -->
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <h4 class="text-lg font-semibold text-red-700 mb-2">📉 Produk Minimum</h4>
+                        <ul class="text-sm space-y-4">
+                            {% for item in bottom_produk_cluster_bulan[cluster_id] %}
+                            <li class="border-b border-red-100 pb-4 last:border-b-0 last:pb-0">
+                                <p class="font-semibold text-gray-900 mb-1">📦 {{ item.produk }}</p>
+                                <div class="ml-4 text-gray-700 space-y-1">
+                                    <p>📅 <strong class="text-yellow-600">Bulan Minimum:</strong> {{ item.bulan_terendah }}</p>
+                                    <p>📉 <strong class="text-orange-600">Jumlah Terjual:</strong> {{ item.jumlah_terjual_terendah }}</p>
+                                    <p>💸 <strong class="text-red-600">Total Penjualan:</strong> Rp.{{ "{:,.2f}".format(item.total_penjualan_terendah) }} |
+                                        <strong class="text-red-600">Keuntungan:</strong> Rp.{{ "{:,.2f}".format(item.keuntungan_terendah) }}</p>
+                                    <p>🗓️ <strong class="text-purple-600">Urutan Bulan:</strong> {{ item.bulan_terurut | join(', ') }}</p>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Tombol per cluster -->
+                <div class="mt-4 text-right">
+                    <a href="{{ url_for('detail_produk_cluster', cluster_id=cluster_id) }}"
+                    class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors duration-200">
+                        🔍 Lihat semua produk di Cluster {{ cluster_id }}
+                        <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="text-sm text-gray-500 mt-6 text-center">Perbandingan produk unggulan dan minimum dalam tiap cluster untuk analisis mendalam dan strategi pemasaran yang lebih tepat.</p>
+    </div>
+
+
+
+    <div class="text-center mt-12 mb-8"> <a href="/" class="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"> 🔄 Upload Data Baru
+        </a>
+    </div>
+
+    <footer class="text-center text-gray-500 text-xs mt-10">
+        <p>&copy; 2025 Analisis Penjualan. Semua hak cipta dilindungi.</p>
+    </footer>
+</div>
+
+</body>
+</html>

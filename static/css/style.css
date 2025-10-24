@@ -1,0 +1,12 @@
+.loader {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #16a34a; /* Tailwind green-600 */
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
